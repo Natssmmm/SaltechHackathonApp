@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Evaluation System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="text-center mb-4">
+                <i class="fas fa-graduation-cap fa-3x text-primary"></i>
+                <h3 class="mt-3">Teacher Evaluation</h3>
+                <p class="text-muted">Sign in to your account</p>
+            </div>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="loginEmail" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="loginPassword" required>
+                </div>
+                <div id="loginError" class="alert alert-danger hidden"></div>
+                <button type="submit" class="btn btn-primary w-100">Login</button>
+            </form>
+            <div class="text-center mt-3">
+                <small class="text-muted">Dont have an Account? Please Click Create Account</small>
+            </div>
+            <div class="text-center mt-2">
+                <a href="#" onclick="showSignup()" class="text-primary">Create an account</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Page -->
+    <div id="forgotPasswordPage" class="login-container hidden">
+        <div class="login-card">
+            <div class="text-center mb-4">
+                <i class="fas fa-lock fa-3x text-primary"></i>
+                <h3 class="mt-3">Reset Password</h3>
+                <p class="text-muted">Enter your email to reset your password</p>
+            </div>
+            <form id="forgotPasswordForm">
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="forgotEmail" required>
+                </div>
+                <div id="forgotError" class="alert alert-danger hidden"></div>
+                <div id="forgotSuccess" class="alert alert-success hidden"></div>
+                <button type="submit" class="btn btn-primary w-100">Send Reset Link</button>
+            </form>
+            <div class="text-center mt-3">
+                <a href="#" onclick="showLogin()" class="text-primary">Back to Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Page -->
+    <div id="signupPage" class="login-container hidden">
+        <div class="login-card">
+            <div class="text-center mb-4">
+                <i class="fas fa-graduation-cap fa-3x text-primary"></i>
+                <h3 class="mt-3">Sign Up</h3>
+                <p class="text-muted">Create your account</p>
+            </div>
+            <form id="signupForm">
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-control" id="signupName" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="signupEmail" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="signupPassword" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Role</label>
+                    <select class="form-select" id="signupRole" required>
+                        <option value="student">Student</option>
+                        <option value="teacher">Teacher</option>
+                        <option value="program_head">Program Head</option>
+                        <option value="dean">Dean</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div id="signupError" class="alert alert-danger hidden"></div>
+                <button type="submit" class="btn btn-primary w-100">Sign Up</button>
+            </form>
+            <div class="text-center mt-3">
+                <a href="#" onclick="showLogin()" class="text-primary">Already have an account? Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="hidden">
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Sidebar -->
+                <div class="col-md-2 sidebar p-0">
+                    <div class="p-3 text-center border-bottom">
+                        <i class="fas fa-graduation-cap fa-2x"></i>
+                        <h6 class="mt-2">Teacher Eval</h6>
+                    </div>
+                    <div class="p-2 text-center border-bottom">
+                        <small class="text-white" id="userInfo"></small>
+                    </div>
+                    <nav class="nav flex-column p-2" id="navMenu">
+                        <!-- Dynamic menu items -->
+                    </nav>
+                    <div class="p-3 border-top">
+                        <button class="btn btn-outline-light w-100" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Main Content -->
+                <div class="col-md-10 main-content">
+                    <!-- Admin Dashboard -->
+                    <div id="adminDashboard" class="dashboard hidden">
+                        <h4 class="mb-4"><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h4>
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="stat-card primary">
+                                    <h3><i class="fas fa-clipboard-list"></i> <span id="totalEvaluations">0</span></h3>
+                                    <p>Total Evaluations</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card success">
+                                    <h3><i class="fas fa-users"></i> <span id="totalUsers">0</span></h3>
+                                    <p>Total Users</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card warning">
+                                    <h3><i class="fas fa-chalkboard-teacher"></i> <span id="totalTeachers">0</span></h3>
+                                    <p>Teachers</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card info">
+                                    <h3><i class="fas fa-chart-line"></i> <span id="activeUsers">0</span></h3>
+                                    <p>Active Evaluators</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5>Programs Management</h5>
+                                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addProgramModal">
+                                            <i class="fas fa-plus"></i> Add Program
+                                        </button>
+                                        <div class="table-responsive mt-3" id="programsList"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5>Evaluations by Role</h5>
+                                        <canvas id="roleChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5>Recent Activity</h5>
+                                        <div id="recentActivity" class="table-responsive"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Dean Dashboard -->
+                    <div id="deanDashboard" class="dashboard hidden">
+                        <h4 class="mb-4"><i class="fas fa-tachometer-alt"></i> Dean Dashboard</h4>
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="stat-card success">
+                                    <h3><i class="fas fa-star"></i> <span id="deanProgramAverage">0</span></h3>
+                                    <p>Overall Program Average</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5>Programs Overview</h5>
+                                        <canvas id="programsChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5>Teacher Rankings</h5>
+                                        <div class="table-responsive">
+                                            <table class="table" id="teacherRankingTable">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Rank</th>
+                                                        <th>Teacher Name</th>
+                                                        <th>Program</th>
+                                                        <th>Composite Score</th>
+                                                        <th>Evaluations</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Teacher Dashboard -->
+                    <div id="teacherDashboard" class="dashboard hidden">
+                        <h4 class="mb-4"><i class="fas fa-tachometer-alt"></i> Teacher Dashboard</h4>
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="stat-card primary">
+                                    <h3><i class="fas fa-star"></i> <span id="teacherScore">0</span></h3>
+                                    <p>Your Score</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card success">
+                                    <h3><i class="fas fa-clipboard-check"></i> <span id="teacherEvaluations">0</span></h3>
+                                    <p>Total Evaluations</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5>Student Responses</h5>
+                                        <div id="teacherResponsesContainer"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5>Teacher Evaluations</h5>
+                                        <div class="row text-center">
+                                            <div class="col-md-4">
+                                                <h6>Student Evaluations</h6>
+                                                <h4 id="studentAvg">0</h4>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <h6>Program Head Evaluations</h6>
+                                                <h4 id="programHeadAvg">0</h4>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <h6>Dean Evaluations</h6>
+                                                <h4 id="deanAvg">0</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Program Head Dashboard -->
+                    <div id="programHeadDashboard" class="dashboard hidden">
+                        <h4 class="mb-4"><i class="fas fa-tachometer-alt"></i> Program Head Dashboard</h4>
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="stat-card success">
+                                    <h3><i class="fas fa-star"></i> <span id="programAverage">0</span></h3>
+                                    <p>Program Average Score</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5>Teachers in Program</h5>
+                                        <div class="table-responsive">
+                                            <table class="table" id="programTeachersTable">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Teacher Name</th>
+                                                        <th>Composite Score</th>
+                                                        <th>Evaluations</th>
+                                                        <th>Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Student Dashboard -->
+                    <div id="studentDashboard" class="dashboard hidden">
+                        <h4 class="mb-4"><i class="fas fa-tachometer-alt"></i> Student Dashboard</h4>
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="stat-card warning">
+                                    <h3><i class="fas fa-clock"></i> <span id="pendingCount">0</span></h3>
+                                    <p>Pending Evaluations</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card success">
+                                    <h3><i class="fas fa-check-circle"></i> <span id="completedCount">0</span></h3>
+                                    <p>Completed</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5>Pending Teacher Evaluations</h5>
+                                        <div class="table-responsive">
+                                            <table class="table" id="pendingEvaluationsTable">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Teacher Name</th>
+                                                        <th>Program</th>
+                                                        <th>Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5>Completed Evaluations</h5>
+                                        <div class="table-responsive">
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Teacher Name</th>
+                                                        <th>Date</th>
+                                                        <th>Status</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="completedEvaluationsContainer"></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Evaluation Page -->
+                    <div id="evaluationPage" class="hidden">
+                        <h4 class="mb-4"><i class="fas fa-clipboard-check"></i> Teacher Evaluation</h4>
+                        <div class="evaluation-form">
+                            <div id="teacherSelectContainer">
+                                <label class="form-label">Select Teacher to Evaluate</label>
+                                <select class="form-select mb-3" id="teacherSelect"></select>
+                            </div>
+                            <div id="evaluationFormContainer">
+                                <h5 id="selectedTeacherName" class="mb-3"></h5>
+                                <div id="criteriaContainer"></div>
+                                <div class="mb-3">
+                                    <label class="form-label">Additional Comments (Optional)</label>
+                                    <textarea class="form-control" id="evaluationComments" rows="3"></textarea>
+                                </div>
+                                <button class="btn btn-primary" onclick="submitEvaluation()">Submit Evaluation</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Reports Page -->
+                    <div id="reportsPage" class="hidden">
+                        <h4 class="mb-4"><i class="fas fa-file-alt"></i> Evaluation Reports</h4>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-3">
+                                    <button class="btn btn-primary" onclick="exportCSV()">
+                                        <i class="fas fa-file-csv"></i> Export CSV
+                                    </button>
+                                    <div>
+                                        <button class="btn btn-success me-2" id="aiAnalysisBtn" onclick="runAIAnalysis()" style="display: none;">
+                                            <i class="fas fa-robot"></i> Run AI Analysis
+                                        </button>
+                                        <button class="btn btn-danger" onclick="exportPDF()">
+                                            <i class="fas fa-file-pdf"></i> Export PDF
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table" id="reportsTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Teacher Name</th>
+                                                <th>Program</th>
+                                                <th>Student Avg</th>
+                                                <th>Program Head Avg</th>
+                                                <th>Dean Avg</th>
+                                                <th>Final Score</th>
+                                                <th>Total Evaluations</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="aiResult" class="hidden mt-3"></div>
+                    </div>
+                    
+                    <!-- Admin Users Page -->
+                    <div id="usersPage" class="hidden">
+                        <h4 class="mb-4"><i class="fas fa-users-cog"></i> User Management</h4>
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                                    <i class="fas fa-plus"></i> Add User
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table" id="usersTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Name</th>
+                                                <th>Email</th>
+                                                <th>Role</th>
+                                                <th>Created</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Admin Teachers Page -->
+                    <div id="teachersPage" class="hidden">
+                        <h4 class="mb-4"><i class="fas fa-chalkboard-teacher"></i> Teacher Management</h4>
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTeacherModal">
+                                    <i class="fas fa-plus"></i> Add Teacher
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table" id="teachersTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Name</th>
+                                                <th>Email</th>
+                                                <th>Program</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Teacher Assignments Page -->
+                    <div id="assignmentsPage" class="hidden">
+                        <h4 class="mb-4"><i class="fas fa-user-plus"></i> Teacher Assignments</h4>
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#assignTeacherModal">
+                                    <i class="fas fa-plus"></i> Assign Teacher to Student
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table" id="assignmentsTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Teacher</th>
+                                                <th>Student</th>
+                                                <th>Academic Year</th>
+                                                <th>Semester</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Audit Logs Page -->
+                    <div id="auditLogsPage" class="hidden">
+                        <h4 class="mb-4"><i class="fas fa-history"></i> Audit Logs</h4>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table" id="auditLogsTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Time</th>
+                                                <th>User</th>
+                                                <th>Action</th>
+                                                <th>Description</th>
+                                                <th>IP Address</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Teacher Results Modal -->
+                    <div id="teacherResultsModal" class="modal fade" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Evaluation Results</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body" id="teacherResultsBody"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal fade" id="addUserModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addUserForm">
+                        <div class="mb-3">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" name="password" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Role</label>
+                            <select class="form-select" name="role" required>
+                                <option value="student">Student</option>
+                                <option value="program_head">Program Head</option>
+                                <option value="dean">Dean</option>
+                                <option value="admin">Admin</option>
+                                <option value="teacher">Teacher</option>
+                            </select>
+                        </div>
+                        <div class="mb-3" id="programSelectDiv" style="display:none;">
+                            <label class="form-label">Program</label>
+                            <select class="form-select" name="program_id" id="userProgramSelect">
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add User</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Teacher Modal -->
+    <div class="modal fade" id="addTeacherModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Teacher</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addTeacherForm">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="teacherName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="teacherEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Program</label>
+                            <select class="form-select" id="teacherProgram" required>
+                                <option value="">Select Program...</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Teacher</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Teacher Modal -->
+    <div class="modal fade" id="editTeacherModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Teacher</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editTeacherForm" onsubmit="updateTeacher(event)">
+                        <input type="hidden" id="editTeacherId">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="editTeacherName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="editTeacherEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Program</label>
+                            <select class="form-select" id="editTeacherProgram" required>
+                                <option value="">Select Program...</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Update Teacher</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Program Modal -->
+    <div class="modal fade" id="addProgramModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Program</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addProgramForm">
+                        <div class="mb-3">
+                            <label class="form-label">Program Name</label>
+                            <input type="text" class="form-control" id="programName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Program Code</label>
+                            <input type="text" class="form-control" id="programCode" required placeholder="e.g., CS, BA, ENG">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Program</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign Teacher Modal -->
+    <div class="modal fade" id="assignTeacherModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Assign Teacher to Student</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="assignForm">
+                        <div class="mb-3">
+                            <label class="form-label">Select Teacher</label>
+                            <select class="form-select" id="assignTeacherSelect" required>
+                                <option value="">Choose teacher...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Select Student</label>
+                            <select class="form-select" id="assignStudentSelect" required>
+                                <option value="">Choose student...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Academic Year</label>
+                            <input type="text" class="form-control" id="assignYear" value="2024-2025" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Semester</label>
+                            <select class="form-select" id="assignSemester">
+                                <option value="1st Semester">1st Semester</option>
+                                <option value="2nd Semester">2nd Semester</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Assign</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+
